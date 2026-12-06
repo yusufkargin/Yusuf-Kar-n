@@ -1,0 +1,6 @@
+PyroBall Fire Physical 40
+FlameBurst Fire Special 50
+Surf Water Special 60
+Tackle Normal Physical 35
+VineWhip Grass Physical 45
+Psybeam Psychic Special 55

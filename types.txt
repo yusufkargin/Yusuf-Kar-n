@@ -1,0 +1,3 @@
+Fire Grass 2.0
+Fire Water 0.5
+Fire Fire 0.5

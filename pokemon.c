@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#define round pokemonRound
 typedef struct{
 
 char atkName[30];
@@ -107,7 +108,7 @@ void initializeMoves(Type types[18],Move **Moves,int *moveCount){
         char cat[30];
         char typeName[30];
         // cat=catagory
-        fscanf(fptr,"%29s %29s %29s %d",(*Moves)[i].name,(*Moves)[i].type.name,cat,&(*Moves)[i].power);
+        fscanf(fptr,"%29s %29s %29s %d",(*Moves)[i].name,typeName,cat,&(*Moves)[i].power);
         (*Moves)[i].type = findType(types, typeName);
         if(strcmp(cat,"Physical")==0){
         (*Moves)[i].category=PHYSICAL;
@@ -166,8 +167,123 @@ for(int k=0; k<4; k++){
   fclose(fptr);
     
 }
+void initializeTypes(Type types[18]) {
 
+    FILE *fptr = fopen("types.txt", "r");
 
+    if (fptr == NULL) {
+        printf("File could not open.\n");
+        exit(1);
+    }
+ for (int i = 0; i < 18; i++) {
+        fscanf(fptr, "%29s", types[i].name);       
+
+        for (int j = 0; j < 18; j++) {               
+            fscanf(fptr, "%29s %lf",
+                   types[i].effects[j].defName,
+                   &types[i].effects[j].multiplier);
+            strcpy(types[i].effects[j].atkName, types[i].name);
+        }
+
+    
+        strcpy(types[i].effects[18].atkName, types[i].name);
+        strcpy(types[i].effects[18].defName, "None");
+        types[i].effects[18].multiplier = 1.0;
+    }
+
+    fclose(fptr);
+}
+   
+
+void freeMemory(Move *Moves,Pokemon *Pokemons){
+ free(Moves);
+ free(Pokemons);
+}
+int hasAlive(const Player *p){
+
+    for(int i=0; i<6; i++){
+        if(p->Pokemons[i].currentHP>0 ){
+            return 1;
+        }
+    }
+    return 0;
+}
+void round(Player *p1, Player *p2, RoundLog *log, int roundNumber){
+    (void)p1;
+    log->roundNumber=roundNumber;
+    strcpy(log->summary,"test");
+    if(roundNumber==3){
+        for(int i=0; i<6; i++){
+            p2->Pokemons[i].currentHP=0;
+        }
+    }
+}
+void game(Player *p1, Player *p2){
+    RoundLog *history=NULL;
+    int rounds=0;
+    while(hasAlive(p1)&&hasAlive(p2)){
+       
+        RoundLog *tmp=realloc(history,(rounds+1)*sizeof(RoundLog));
+        if(tmp==NULL){
+            printf("Memory allocation failed.\n");
+            free(history);
+            exit(1);
+        }
+        history = tmp;
+        round(p1, p2, &history[rounds], rounds + 1);
+        rounds++;
+    }
+    if(hasAlive(p1)){
+        printf("WİNNER: %s\n",p1->name);
+
+    }else{
+        printf("WİNNER: %s\n",p2->name);
+    }
+    printf("Battle history:\n");
+    for(int i=0; i<rounds; i++){
+        printf("Round %d: %s\n", history[i].roundNumber, history[i].summary);
+    }
+    free(history);
+}
+void initialize(Type Types[18],Move **Moves,int *moveCount,Pokemon **Pokemons,int *pokemonCount,Player *p1,Player *p2){
+      srand(time(NULL));
+    
+    initializeTypes(Types);
+    initializeMoves(Types,Moves,moveCount);
+    initializePokemons(Types,Pokemons,pokemonCount,*Moves,*moveCount);
+    if(*pokemonCount<6){
+        printf("Not enough Pokemons.\n");
+        exit(1);
+        
+    }
+    strcpy(p1->name,"Player1");
+    strcpy(p2->name,"Player2");
+
+    Player*players[2]={p1,p2};
+    for(int p=0; p<2; p++){
+       for (int k = 0; k < 6; k++) {
+            int idx;
+            int dup;
+            do {
+                idx = rand() % *pokemonCount;
+                dup = 0;
+                for (int j = 0; j < k; j++) {
+                    if (strcmp(players[p]->Pokemons[j].name, (*Pokemons)[idx].name) == 0) {
+                        dup = 1;
+                    }
+                }
+            } while (dup);
+            players[p]->Pokemons[k] = (*Pokemons)[idx];
+        }
+        players[p]->currentIndex = 1;
+    }
+
+    p1->position.x = 0;
+    p1->position.y = 4;
+    p2->position.x = 9;
+    p2->position.y = 4;
+}
+   
 int main(void) {
    
     

@@ -286,8 +286,7 @@ void applyDamage(Pokemon *attacker, Pokemon *defender,Move *move, Position attac
         printf("Invalid defense value!\n");
         return;
     }
-     double damage = (move->power * attack / defense)
-  * typeEffect1 * typeEffect2 * stab;
+     double damage = (move->power * attack / defense)* typeEffect1 * typeEffect2 * stab;
 
     int finalDamage = (int)(damage + 0.5);
 
@@ -303,8 +302,7 @@ void applyDamage(Pokemon *attacker, Pokemon *defender,Move *move, Position attac
 
     printf("%s used %s!\n", attacker->name, move->name);
     printf("%s received %d damage!\n", defender->name, finalDamage);
-    printf("Remaining HP: %d/%d\n",
-           defender->currentHP, defender->maxHP);
+    printf("Remaining HP: %d/%d\n",defender->currentHP, defender->maxHP);
 }
 
 void round(Player *p1, Player *p2, RoundLog *log, int roundNumber){
@@ -327,15 +325,11 @@ void round(Player *p1, Player *p2, RoundLog *log, int roundNumber){
         } while (action[i] < 1 || action[i] > 3);
     }
     for (int i = 0; i < 2; i++) {
-       Pokemon *active =
-       &players[i]->Pokemons[players[i]->currentIndex];
+       Pokemon *active =&players[i]->Pokemons[players[i]->currentIndex];
        if (action[i] == 1) {
        printf("\n%s's moves:\n", active->name);
        for (int j = 0; j < 4; j++) {
-       printf("%d. %s (Range: %d)\n",
-       j + 1,
-     active->moves[j].name,
-    active->moves[j].range);
+       printf("%d. %s (Range: %d)\n",j + 1,active->moves[j].name,active->moves[j].range);
  }
 
     do {
@@ -414,11 +408,9 @@ void round(Player *p1, Player *p2, RoundLog *log, int roundNumber){
      int first = 0;
     int second = 1;
 
-    Pokemon *pokemon1 =
-    &p1->Pokemons[p1->currentIndex];
+    Pokemon *pokemon1 =&p1->Pokemons[p1->currentIndex];
 
-    Pokemon *pokemon2 =
-    &p2->Pokemons[p2->currentIndex];
+    Pokemon *pokemon2 = &p2->Pokemons[p2->currentIndex];
 
     if (pokemon2->speed > pokemon1->speed) {
         first = 1;
@@ -445,11 +437,8 @@ void round(Player *p1, Player *p2, RoundLog *log, int roundNumber){
  for (int k = 0; k < 2; k++) {
      int i = order[k];
      if (action[i] == 1) {
-     Pokemon *attacker =
-     &players[i]->Pokemons[players[i]->currentIndex];
-         Pokemon *defender =
-        &players[1 - i]->Pokemons[
-        players[1 - i]->currentIndex];
+     Pokemon *attacker =&players[i]->Pokemons[players[i]->currentIndex];
+         Pokemon *defender =&players[1 - i]->Pokemons[players[1 - i]->currentIndex];
         if (attacker->currentHP <= 0) {
                 continue;
     }

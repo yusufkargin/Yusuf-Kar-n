@@ -53,8 +53,11 @@ void initializeMoves(Type types[18],Move **Moves,int *moveCount){
         char cat[30];
         char typeName[30];
         // cat=catagory
-        fscanf(fptr,"%29s %29s %29s %d",(*Moves)[i].name,typeName,cat,&(*Moves)[i].power);
+        double power;
+        fscanf(fptr,"%29s %29s %29s %lf ",(*Moves)[i].name,typeName,cat,&power);
+        (*Moves)[i].power = (int)power;
         (*Moves)[i].type = findType(types, typeName);
+
         if(strcmp(cat,"Physical")==0){
         (*Moves)[i].category=PHYSICAL;
 
